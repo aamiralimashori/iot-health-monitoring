@@ -19,6 +19,24 @@ flowchart LR
 
 The diagram shows the intended data path. The local display and the remote chart answer different questions. One shows the most recent sample at the device, while the other shows how readings change over time.
 
+## Try it without sensors
+
+The [Arduino Uno example](telemetry_demo/telemetry_demo.ino) replays six **invented input samples**. It shows what a local display might receive, then decides whether a sample is ready to send. It writes to the serial monitor only. No sensors, Wi-Fi credentials or online account are required.
+
+1. Open the sketch in the Arduino IDE and select **Arduino Uno**.
+2. Upload to a spare board and open the serial monitor at **9600 baud**.
+3. Watch the sample number, local reading and delivery status. The sequence repeats every 12 seconds.
+
+| Sample | Scenario | Expected serial status |
+| --- | --- | --- |
+| 1–2 | Complete inputs and a simulated connection | `READY` |
+| 3 | Temperature missing | `SKIP_INCOMPLETE` |
+| 4 | Connection lost but measurements available | `LOCAL_ONLY` |
+| 5 | Pulse reading missing | `SKIP_INCOMPLETE` |
+| 6 | Complete inputs again | `READY` |
+
+The values are arbitrary. The demonstration covers data handling only and does not estimate pulse from a waveform or interpret a health condition. `READY` means a record is ready for a sender. A real device would also check the server acknowledgement.
+
 ## Bench checks
 
 The following checks can be done with simulated inputs. They focus on the electronics and the delivery of readings.
