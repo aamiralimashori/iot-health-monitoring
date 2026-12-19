@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IoT monitoring · Aamir Ali</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152b38;--muted:#476070;--fine:#ccd9de;--paper:#f5f7f8;--teal:#006b60;--mint:#dbf5ec;--amber:#9d4117;--peach:#ffebdc;--slate:#1b3543}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{max-width:1020px;margin:auto;padding:30px clamp(16px,4vw,44px)}
+header,footer,.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--fine);padding:0 0 14px;margin:0 0 22px}
+.tag,.stamp,.label{font:700 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.45px;text-transform:uppercase;color:var(--teal)}
+.stamp{color:var(--muted);letter-spacing:1px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(32px,4.5vw,46px)/1.14 Georgia,serif;letter-spacing:-1.3px}
+h2{font-size:20px;line-height:1.3}
+.intro{max-width:790px;color:var(--muted);margin:10px 0 22px;font-size:17px}
+.box,.dark{padding:clamp(16px,3vw,28px);border-radius:16px;min-width:0}
+.box{background:white;border:1px solid #d6e0e4}
+.dark{background:var(--ink);color:#fff}
+.dark .label{color:#a0decb}
+.dark .note{color:#cee0e8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.stack{display:grid;gap:14px}
+label,.group{font-size:15px;font-weight:600}
+button,select,input{color:inherit;font:inherit;line-height:1.3;min-width:0;max-width:100%;accent-color:var(--teal)}
+button,select,input[type=text]{background:#fff;border:1px solid #9ab0b9;border-radius:8px;min-height:44px;padding:10px 13px;font-size:15px;font-weight:600}
+input[type=text],select{display:block;width:100%;margin-top:6px}
+input[type=range]{width:100%;display:block;margin:10px 0;min-height:28px}
+input[type=checkbox]{width:19px;height:19px;vertical-align:middle;margin:0 7px 2px 0}
+button,select,input[type=checkbox],input[type=range]{cursor:pointer}
+button:hover{background:#ecf5f5}
+button[aria-pressed=true],.primary{color:#fff;background:var(--teal);border-color:var(--teal)}
+.primary:hover{background:#004f48}
+:focus-visible{outline:3px solid #bf6311;outline-offset:3px}
+.group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.stat{font:600 clamp(22px,3vw,28px)/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:-.5px;margin:6px 0}
+.note,footer{font-size:14px;color:var(--muted)}
+.note{margin-top:8px}
+.good,.bad,.wait{padding:16px 20px;border-radius:12px;background:var(--mint);color:#03594d}
+.bad{color:#823412;background:var(--peach)}
+.wait{color:#3d4274;background:#ebedff}
+footer{border-top:1px solid var(--fine);margin:22px 0 0;padding-top:14px}
+a{color:#00655d;text-underline-offset:3px}
+svg{display:block;width:100%;height:auto}
+.mono,output{font-family:Consolas,monospace;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #e1e9ec}
+th{color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding-top:19px}.grid{grid-template-columns:1fr}.intro{font-size:16px}.tag,.stamp{font-size:11px}header{margin-bottom:17px}button{font-size:14px}td,th{padding:8px 3px}footer{align-items:flex-start;flex-direction:column}}
+@media(max-width:430px){.group>*{flex:1 1 44%}.group{gap:6px}.grid{gap:12px}button{padding:8px}.box,.dark{padding:15px}.stat{font-size:21px}}
+.samples{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:14px}
+.samples button{display:grid;gap:5px;justify-items:center;font-size:19px;border-color:var(--fine)}
+.samples small{font-size:13px;font-weight:400}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.value{font-variant-numeric:tabular-nums;font-size:30px;font-weight:600}
+pre{margin:20px 0 0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#verdict{margin-top:16px}
+@media(max-width:530px){.samples{grid-template-columns:repeat(3,1fr)}.value{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">IoT monitoring</span><span class="stamp">Serial replay  /  Simulated inputs</span></header>
+<h1>What would reach the dashboard?</h1>
+<p class="intro">Inspect the six samples from the Arduino sketch. Try dropping a sensor or the Wi-Fi link, then check what a sender could do with that row.</p>
+<noscript>This local demonstration requires JavaScript. The project README also has a text walkthrough.</noscript>
+<div id="buttons" class="samples" role="group" aria-label="Select a sample"></div>
+<div class="grid">
+ <section class="dark"><span class="label" id="clock"></span>
+   <div class="pair"><div>Temperature<div id="temp" class="value"></div></div><div>Pulse<div class="value" id="pulse"></div></div></div>
+   <pre id="line" aria-label="Serial output"></pre>
+ </section>
+ <section class="box stack"><h2>Change this row</h2>
+   <label><input type="checkbox" id="t">Temperature available</label>
+   <label><input type="checkbox" id="p">Pulse available</label>
+   <label><input type="checkbox" id="link">Wi-Fi connected</label>
+   <button id="restore">Restore sample</button>
+ </section>
+</div>
+<section id="verdict" aria-live="polite"><h2 id="decision"></h2><p id="why"></p></section>
+<p class="note">This exercise runs locally. It sends no readings and makes no health assessment. Restoring a missing value in a sample inserts a simulated reading.</p>
+<footer><span>Aamir Ali  ·  MUET  ·  Instrumentation exercise</span><a href="https://github.com/aamiralimashori/iot-health-monitoring">Project notes on GitHub ↗</a></footer>
+</main>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+// Sample order and default values mirror the Uno sketch.
+const samples=[[24.1,71,true],[24.3,74,true],[null,75,true],[24.6,77,false],[24.5,null,true],[24.2,72,true]];
+let current=3;
+function decide(t,p,wifi) {
+  if (t === null || p === null) return "SKIP_INCOMPLETE";
+  return wifi ? "READY" : "LOCAL_ONLY";
+}
+function update(){
+  const [t0,p0]=samples[current];
+  const t=el("t").checked ? (t0 ?? 24.4) : null;
+  const p=el("p").checked ? (p0 ?? 73) : null;
+  const decision=decide(t,p,el("link").checked);
+  el("clock").textContent="Sample "+(current+1)+"  /  "+(2*current)+" seconds";
+  el("temp").textContent=t===null?"Missing":t.toFixed(1)+" °C";
+  el("pulse").textContent=p===null?"Missing":p+" bpm";
+  el("line").textContent=[current+1,t===null?"NA":t.toFixed(1),p??"NA",decision].join(",");
+  el("decision").textContent=decision;
+  const [style,reason]={
+    READY:["good","Both values are present and the link is available. A sender would still need a server acknowledgement."],
+    LOCAL_ONLY:["wait","Both values are present locally. With the link down, the remote display may still show an older sample."],
+    SKIP_INCOMPLETE:["bad","At least one value is missing. The sketch prints NA and skips this pair even when the Wi-Fi link is up."]
+  }[decision];
+  el("verdict").className=style;
+  el("why").textContent=reason;
+}
+function select(i) {
+  current=i;
+  const [temp,pulse,connected]=samples[i];
+  el("t").checked=temp!==null;
+  el("p").checked=pulse!==null;
+  el("link").checked=connected;
+  [...el("buttons").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+  update();
+}
+samples.forEach((_,i)=>{
+  const b=document.createElement("button");
+  b.innerHTML="<small>Sample</small>"+(i+1);
+  b.onclick=()=>select(i);
+  el("buttons").append(b);
+});
+["t","p","link"].forEach(id=>el(id).onchange=update);
+el("restore").onclick=()=>select(current);
+select(current);
+</script>
+</body>
+</html>
